@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>IsmaelDev OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fb;--surface:#fff;--surface2:#f2f4f8;--surface3:#e8ecf4;
+  --border:#e4e8f0;--border-strong:#c8d0e0;
+  --blue:#2563eb;--blue-light:#eff4ff;--blue-mid:#bfcffe;--blue-dim:rgba(37,99,235,.08);
+  --green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#8b5cf6;
+  --text:#0d1117;--text-2:#4b5563;--text-3:#9ca3af;--text-4:#d1d5db;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.09);--shadow-lg:0 8px 32px rgba(0,0,0,.16);
+  --radius:10px;--mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+  --sidebar-w:220px;--topbar-h:54px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+button{cursor:pointer;font-family:inherit;border:none;background:none;transition:all .15s}
+input,textarea,select{font-family:inherit;border:none;outline:none;background:none}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:100;transition:transform .25s ease}
+.sidebar-logo{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:7px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:14px;height:14px;fill:#fff}
+.logo-text{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em}
+.logo-text span{color:var(--blue)}
+.nav-section{padding:12px 12px 4px;font-family:var(--mono);font-size:9px;color:var(--text-3);letter-spacing:.12em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;margin:1px 8px;font-size:13px;font-weight:500;color:var(--text-2);border:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--blue-dim);color:var(--blue)}
+.nav-item.active .ni{stroke:var(--blue)}
+.ni{width:15px;height:15px;stroke:var(--text-3);stroke-width:1.8;fill:none;flex-shrink:0;transition:stroke .15s}
+.nav-item:hover .ni{stroke:var(--text)}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:8px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.2)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px rgba(16,185,129,.2)}50%{box-shadow:0 0 0 4px rgba(16,185,129,.1)}}
+.status-dot{animation:glow 2s ease-in-out infinite}
+
+/* TOPBAR */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.menu-btn{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);display:none;align-items:center;justify-content:center}
+.menu-btn svg{width:16px;height:16px;stroke:var(--text-2);stroke-width:2;fill:none}
+.page-title{font-size:15px;font-weight:600}
+.breadcrumb{font-family:var(--mono);font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:4px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.clock{font-family:var(--mono);font-size:12px;color:var(--text-2);padding:4px 10px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);letter-spacing:.04em}
+.icon-btn{width:32px;height:32px;border-radius:7px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:var(--surface2);border-color:var(--border-strong)}
+.icon-btn svg{width:15px;height:15px;stroke:var(--text-2);stroke-width:1.8;fill:none}
+.notif-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--blue);border:1.5px solid #fff}
+.add-btn{display:flex;align-items:center;gap:6px;padding:0 14px;height:32px;border-radius:7px;background:var(--blue);color:#fff;font-size:12px;font-weight:600}
+.add-btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+.add-btn svg{width:13px;height:13px;stroke:#fff;stroke-width:2.5;fill:none}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+.panel{display:none}.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.panel.active>*{animation:fadeUp .28s ease both}
+.panel.active>*:nth-child(2){animation-delay:.05s}
+.panel.active>*:nth-child(3){animation-delay:.1s}
+
+/* GRID */
+.row{display:grid;gap:16px;margin-bottom:16px}
+.row-2{grid-template-columns:1fr 1fr}
+.row-sidebar{grid-template-columns:1fr 310px}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.card:last-child{margin-bottom:0}
+.card-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.card-title svg{width:14px;height:14px;stroke:var(--blue);stroke-width:1.8;fill:none}
+.card-body{padding:16px 18px}
+.card-action{font-family:var(--mono);font-size:10px;color:var(--blue);padding:4px 10px;border-radius:5px;border:1px solid var(--blue-mid);background:var(--blue-light)}
+.card-action:hover{background:var(--blue-mid)}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.metric-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.mc-blue::before{background:var(--blue)}.mc-green::before{background:var(--green)}.mc-amber::before{background:var(--amber)}.mc-purple::before{background:var(--purple)}.mc-red::before{background:var(--red)}
+.metric-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--text-3);margin-bottom:10px;text-transform:uppercase}
+.metric-value{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.metric-sub{font-size:12px;color:var(--text-3)}
+.metric-icon{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.mi-blue{background:var(--blue-dim)}.mi-blue svg{stroke:var(--blue)}
+.mi-green{background:rgba(16,185,129,.08)}.mi-green svg{stroke:var(--green)}
+.mi-amber{background:rgba(245,158,11,.08)}.mi-amber svg{stroke:var(--amber)}
+.mi-purple{background:rgba(139,92,246,.08)}.mi-purple svg{stroke:var(--purple)}
+.mi-red{background:rgba(239,68,68,.08)}.mi-red svg{stroke:var(--red)}
+.metric-icon svg{width:15px;height:15px;stroke-width:1.8;fill:none}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav-btn{width:26px;height:26px;border-radius:5px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center}
+.cal-nav-btn:hover{background:var(--surface3)}
+.cal-nav-btn svg{width:12px;height:12px;stroke:var(--text-2);stroke-width:2;fill:none}
+.cal-month-label{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-wday{font-family:var(--mono);font-size:9px;color:var(--text-3);text-align:center;padding:4px 0}
+.cal-day{font-family:var(--mono);font-size:11px;text-align:center;padding:5px 2px;border-radius:5px;cursor:pointer;position:relative;transition:background .12s;color:var(--text-2)}
+.cal-day:hover{background:var(--blue-light);color:var(--blue)}
+.cal-day.today{background:var(--blue);color:#fff;font-weight:700}
+.cal-day.has-event::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--blue)}
+.cal-day.today.has-event::after{background:#fff}
+.cal-day.has-event:not(.today){color:var(--blue);font-weight:600}
+.meeting-list{border-top:1px solid var(--border);padding-top:6px;margin-top:8px}
+.meeting-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px}
+.meeting-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.meeting-name{flex:1;color:var(--text-2);line-height:1.3}
+.meeting-time-lbl{font-family:var(--mono);font-size:10px;color:var(--text-3);white-space:nowrap}
+.meeting-del{color:var(--text-4);padding:2px;border-radius:3px}
+.meeting-del:hover{color:var(--red)}
+.meeting-del svg{width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none}
+.cal-legend{display:flex;gap:12px;margin-top:10px}
+.cal-leg{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:var(--text-3)}
+.cal-leg-dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+/* TASKS */
+.task-filters{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filter-pill{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text-3)}
+.filter-pill.active,.filter-pill:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.task-input-row{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid var(--border)}
+.task-input{flex:1;font-size:13px;color:var(--text);padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;transition:border-color .15s}
+.task-input:focus{border-color:var(--blue)}
+.task-input::placeholder{color:var(--text-3)}
+.task-add-btn{padding:7px 14px;border-radius:6px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.task-add-btn:hover{background:#1d4ed8}
+.task-add-btn svg{width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none}
+.task-list{max-height:300px;overflow-y:auto}
+.task-item{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--border);transition:background .12s}
+.task-item:last-child{border-bottom:none}
+.task-item:hover{background:var(--surface2)}
+.task-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border-strong);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-check svg{display:none;width:10px;height:10px;stroke:#fff;stroke-width:3;fill:none}
+.task-check.done svg{display:block}
+.task-text{flex:1;font-size:13px;color:var(--text)}
+.task-text.done{text-decoration:line-through;color:var(--text-3)}
+.task-status{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.task-status.done{background:rgba(16,185,129,.1);color:var(--green)}
+.task-status.waiting{background:rgba(245,158,11,.1);color:#d97706}
+.task-status.pending{background:var(--blue-dim);color:var(--blue)}
+.task-del{color:var(--text-4);padding:2px}
+.task-del:hover{color:var(--red)}
+.task-del svg{width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* PROJECTS */
+.proj-wrap{display:flex;height:400px;overflow:hidden}
+.project-sidebar{width:190px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.project-list{flex:1;overflow-y:auto;padding:8px}
+.project-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px;transition:background .12s}
+.project-item:hover{background:var(--surface2)}
+.project-item.active{background:var(--blue-dim)}
+.project-item.active .project-name{color:var(--blue);font-weight:600}
+.project-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.project-name{font-size:12px;color:var(--text-2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-del{color:var(--text-4);padding:2px}
+.project-del:hover{color:var(--red)}
+.project-del svg{width:10px;height:10px;stroke:currentColor;stroke-width:2;fill:none}
+.project-add-area{padding:8px;border-top:1px solid var(--border)}
+.project-add-input{width:100%;font-size:11px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 8px;margin-bottom:6px;transition:border-color .15s}
+.project-add-input:focus{border-color:var(--blue)}
+.project-add-btn{width:100%;padding:6px;border-radius:5px;background:var(--blue);color:#fff;font-size:11px;font-weight:600}
+.project-add-btn:hover{background:#1d4ed8}
+.editor-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.editor-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.editor-title-txt{font-size:12px;font-weight:600}
+.editor-actions{display:flex;gap:6px}
+.btn-save{font-family:var(--mono);font-size:10px;padding:4px 10px;background:var(--blue);color:#fff;border-radius:5px;display:flex;align-items:center;gap:5px}
+.btn-save:hover{background:#1d4ed8}
+.btn-save svg{width:11px;height:11px;stroke:#fff;stroke-width:2.2;fill:none}
+.btn-discard{font-family:var(--mono);font-size:10px;padding:4px 10px;border:1px solid var(--border);color:var(--text-3);border-radius:5px}
+.btn-discard:hover{background:var(--surface2)}
+.notes-ta{flex:1;width:100%;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text);background:var(--surface);resize:none;border:none;min-height:300px}
+
+/* KANBAN */
+.kanban-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.kanban-board::-webkit-scrollbar{height:4px}
+.kanban-board::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+.kcol{min-width:200px;flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:outline .12s}
+.kcol.over{outline:2px solid var(--blue);outline-offset:-2px}
+.kcol-hdr{padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between}
+.kcol-name{font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:600;color:var(--text-2)}
+.kcol-cnt{font-family:var(--mono);font-size:9px;background:var(--border);color:var(--text-3);padding:1px 6px;border-radius:10px}
+.col-negotiation .kcol-hdr{border-top:2px solid var(--amber)}.col-negotiation .kcol-name{color:#d97706}
+.col-dev .kcol-hdr{border-top:2px solid var(--blue)}.col-dev .kcol-name{color:var(--blue)}
+.col-production .kcol-hdr{border-top:2px solid var(--green)}.col-production .kcol-name{color:var(--green)}
+.kcol-cards{padding:10px;display:flex;flex-direction:column;gap:7px;min-height:60px}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:10px 12px;cursor:grab;box-shadow:var(--shadow);transition:box-shadow .15s,transform .15s}
+.kcard:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.kcard:active{cursor:grabbing}
+.kcard-title{font-size:12px;font-weight:600;margin-bottom:6px}
+.kcard-meta{display:flex;justify-content:space-between;align-items:center}
+.kcard-client{font-family:var(--mono);font-size:10px;color:var(--text-3)}
+.kcard-right{display:flex;align-items:center;gap:4px}
+.kcard-budget{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--blue)}
+.kcard-del{color:var(--text-4);padding:2px}
+.kcard-del:hover{color:var(--red)}
+.kcard-del svg{width:11px;height:11px;stroke:currentColor;stroke-width:2;fill:none}
+.kadd-btn{margin:0 10px 10px;padding:7px;border-radius:6px;border:1px dashed var(--border);color:var(--text-3);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 20px)}
+.kadd-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.kadd-btn svg{width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* INCOME */
+.income-table{width:100%;border-collapse:collapse}
+.income-table th{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase;padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2)}
+.income-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.income-table tbody tr:last-child td{border-bottom:none}
+.income-table tbody tr:hover td{background:var(--surface2)}
+.inc-amt{font-family:var(--mono);font-weight:700}
+.inc-amt.pos{color:var(--green)}.inc-amt.neg{color:var(--red)}
+.inc-badge{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px}
+.inc-badge.ingreso{background:rgba(16,185,129,.1);color:var(--green)}
+.inc-badge.gasto{background:rgba(239,68,68,.1);color:var(--red)}
+.inc-badge.recurrente{background:var(--blue-dim);color:var(--blue)}
+.income-del{color:var(--text-4);padding:3px}
+.income-del:hover{color:var(--red)}
+.income-del svg{width:12px;height:12px;stroke:currentColor;stroke-width:2;fill:none}
+.income-total-bar{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;background:var(--surface2);border-top:2px solid var(--border)}
+.income-total-lbl{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text-2)}
+.income-total-val{font-family:var(--mono);font-size:20px;font-weight:700}
+.income-add-row{display:grid;grid-template-columns:2fr 1.2fr 1fr auto;gap:8px;padding:12px 18px;border-top:1px solid var(--border);align-items:center}
+.ia-input{font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;width:100%;transition:border-color .15s}
+.ia-input:focus{border-color:var(--blue)}
+.ia-input::placeholder{color:var(--text-3)}
+.ia-select{font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;width:100%}
+.ia-select:focus{border-color:var(--blue)}
+.ia-btn{padding:7px 16px;border-radius:6px;background:var(--blue);color:#fff;font-size:12px;font-weight:600;white-space:nowrap}
+.ia-btn:hover{background:#1d4ed8}
+
+/* INFRA */
+.terminal{background:#0d1117;border-radius:7px;overflow:hidden;font-family:var(--mono);font-size:11px}
+.term-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#161b22;border-bottom:1px solid #21262d}
+.td{width:10px;height:10px;border-radius:50%}
+.td.r{background:#ff5f57}.td.y{background:#ffbd2e}.td.g{background:#28ca41}
+.term-title{font-size:10px;color:#8b949e;margin-left:8px}
+.term-body{padding:12px;height:200px;overflow-y:auto;line-height:1.8}
+.term-body::-webkit-scrollbar{width:3px}
+.term-body::-webkit-scrollbar-thumb{background:#30363d}
+.log-ok{color:#3fb950}.log-warn{color:#d29922}.log-info{color:#58a6ff}.log-dim{color:#8b949e}
+.infra-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.infra-metric{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:12px}
+.infra-lbl{font-family:var(--mono);font-size:9px;color:var(--text-3);letter-spacing:.08em;margin-bottom:6px}
+.infra-val{font-family:var(--mono);font-size:18px;font-weight:700;margin-bottom:6px}
+.infra-bar{height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.infra-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.ifb-blue{background:var(--blue)}.ifb-green{background:var(--green)}.ifb-amber{background:var(--amber)}
+
+/* LEADS */
+.scanner-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px}
+.s-pulse{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:pdot 1.6s ease-in-out infinite;flex-shrink:0}
+@keyframes pdot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(37,99,235,.4)}50%{opacity:.7;box-shadow:0 0 0 5px rgba(37,99,235,0)}}
+.lead-item{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);transition:background .12s;animation:slideIn .35s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.lead-item:hover{background:var(--surface2)}
+.lead-bar{width:3px;height:36px;border-radius:2px;flex-shrink:0}
+.lead-bar.alta{background:var(--red)}.lead-bar.normal{background:var(--amber)}.lead-bar.baja{background:var(--text-4)}
+.lead-info{flex:1;min-width:0}
+.lead-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.lead-meta{display:flex;gap:10px;font-family:var(--mono);font-size:10px;color:var(--text-3)}
+.lead-right{text-align:right;flex-shrink:0}
+.lead-budget{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--blue)}
+.lead-urgency-lbl{font-family:var(--mono);font-size:9px;margin-top:2px}
+.lead-urgency-lbl.alta{color:var(--red)}.lead-urgency-lbl.normal{color:#d97706}.lead-urgency-lbl.baja{color:var(--text-3)}
+.lead-time{font-family:var(--mono);font-size:9px;color:var(--text-3);flex-shrink:0}
+
+/* ACTIVITY */
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);transition:background .12s}
+.activity-item:last-child{border-bottom:none}
+.activity-item:hover{background:var(--surface2)}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.adot.green{background:var(--green)}.adot.blue{background:var(--blue)}.adot.amber{background:var(--amber)}.adot.purple{background:var(--purple)}
+.activity-text{flex:1;font-size:13px;color:var(--text-2);line-height:1.5}
+.activity-text strong{color:var(--text);font-weight:600}
+.activity-time{font-family:var(--mono);font-size:10px;color:var(--text-3);flex-shrink:0;margin-top:3px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-lg);width:380px;max-width:92vw;overflow:hidden;transform:translateY(10px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:600}
+.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-3)}
+.modal-close:hover{background:var(--surface2)}
+.modal-close svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none}
+.modal-body{padding:20px}
+.form-group{margin-bottom:14px}
+.form-label{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.08em;margin-bottom:6px;display:block;text-transform:uppercase}
+.form-input,.form-select,.form-textarea{width:100%;font-size:13px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;transition:border-color .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text-3)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.btn-cancel{padding:8px 16px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-2);border:1px solid var(--border)}
+.btn-cancel:hover{background:var(--surface2)}
+.btn-confirm{padding:8px 18px;border-radius:7px;font-size:13px;font-weight:600;background:var(--blue);color:#fff}
+.btn-confirm:hover{background:#1d4ed8}
+
+/* EMPTY */
+.empty{text-align:center;padding:30px 20px;color:var(--text-3);font-size:13px}
+.empty svg{width:26px;height:26px;stroke:var(--text-4);stroke-width:1.4;fill:none;margin:0 auto 10px;display:block}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  :root{--sidebar-w:250px}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:4px 0 20px rgba(0,0,0,.12)}
+  .sidebar.open{transform:translateX(0)}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+  .overlay.open{display:block}
+  .menu-btn{display:flex}
+  .row-sidebar,.row-2{grid-template-columns:1fr}
+  .proj-wrap{flex-direction:column;height:auto}
+  .project-sidebar{width:100%;height:160px;border-right:none;border-bottom:1px solid var(--border)}
+  .notes-ta{min-height:200px}
+  .content{padding:16px}
+  .metrics-grid{grid-template-columns:repeat(2,1fr)}
+  .income-add-row{grid-template-columns:1fr 1fr}
+  .ia-btn{grid-column:1/-1}
+  .clock{display:none}
+  .kanban-col,.kcol{min-width:220px}
+}
+@media(max-width:480px){
+  .metrics-grid{grid-template-columns:1fr 1fr}
+  .metric-value{font-size:20px}
+  .add-btn span{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- MEETING MODAL -->
+<div class="modal-overlay" id="meeting-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="meeting-modal-title">Nueva reunión</span>
+      <button class="modal-close" onclick="closeMeetingModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Título *</label>
+        <input class="form-input" id="m-title" placeholder="Ej: Call con cliente TechStart"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Fecha *</label>
+          <input class="form-input" id="m-date" type="date"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Hora</label>
+          <input class="form-input" id="m-time" type="time" value="10:00"/>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:14px">
+        <label class="form-label">Notas / Agenda</label>
+        <textarea class="form-textarea" id="m-notes" placeholder="Enlace, agenda, contexto..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeMeetingModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="saveMeeting()">Guardar reunión</button>
+    </div>
+  </div>
+</div>
+
+<!-- KANBAN MODAL -->
+<div class="modal-overlay" id="kanban-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title">Nueva tarjeta — <span id="kmod-col" style="color:var(--blue)"></span></span>
+      <button class="modal-close" onclick="closeKanbanModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Título del proyecto *</label>
+        <input class="form-input" id="k-title" placeholder="Ej: SaaS MVP"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Cliente</label>
+          <input class="form-input" id="k-client" placeholder="Nombre cliente"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Presupuesto</label>
+          <input class="form-input" id="k-budget" placeholder="950€"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeKanbanModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="saveKanbanCard()">Añadir tarjeta</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M2 4l6-2 6 2v4c0 4-6 6-6 6S2 12 2 8V4z"/></svg></div>
+    <div class="logo-text">ISMAEL<span>DEV</span></div>
+  </div>
+  <div style="overflow-y:auto;flex:1">
+    <div class="nav-section">Principal</div>
+    <button class="nav-item active" onclick="switchPanel('overview',this)"><svg class="ni" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Overview</button>
+    <button class="nav-item" onclick="switchPanel('tasks',this)"><svg class="ni" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tareas</button>
+    <button class="nav-item" onclick="switchPanel('projects',this)"><svg class="ni" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Proyectos</button>
+    <button class="nav-item" onclick="switchPanel('kanban',this)"><svg class="ni" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="8"/></svg>Pipeline</button>
+    <button class="nav-item" onclick="switchPanel('income',this)"><svg class="ni" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Ingresos</button>
+    <div class="nav-section">Sistema</div>
+    <button class="nav-item" onclick="switchPanel('infra',this)"><svg class="ni" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>Infraestructuras</button>
+    <button class="nav-item" onclick="switchPanel('leads',this)"><svg class="ni" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Lead Scraper</button>
+  </div>
+  <div class="sidebar-footer"><div class="status-dot"></div>ONLINE · v2.0</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn icon-btn" onclick="openSidebar()"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div>
+        <div class="page-title" id="page-title">Overview</div>
+        <div class="breadcrumb"><span>IsmaelDev OS</span><span>›</span><span id="breadcrumb-sub">Dashboard</span></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="clock" id="clock">--:--:--</div>
+      <button class="icon-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><div class="notif-dot"></div></button>
+      <button class="add-btn" onclick="handleAdd()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Añadir</span></button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="metrics-grid">
+        <div class="metric-card mc-blue">
+          <div class="metric-icon mi-blue"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="metric-label">Monthly Revenue</div>
+          <div class="metric-value" id="ov-revenue">—</div>
+          <div class="metric-sub" id="ov-revenue-sub">Sin entradas registradas</div>
+        </div>
+        <div class="metric-card mc-amber">
+          <div class="metric-icon mi-amber"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg></div>
+          <div class="metric-label">Active Contracts</div>
+          <div class="metric-value" id="ov-contracts">—</div>
+          <div class="metric-sub" id="ov-contracts-sub">Sin contratos recurrentes</div>
+        </div>
+        <div class="metric-card mc-green">
+          <div class="metric-icon mi-green"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="metric-label">Pipeline Value</div>
+          <div class="metric-value" id="ov-pipeline">—</div>
+          <div class="metric-sub" id="ov-pipeline-sub">Sin proyectos en pipeline</div>
+        </div>
+        <div class="metric-card mc-purple">
+          <div class="metric-icon mi-purple"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          <div class="metric-label">Year to Date</div>
+          <div class="metric-value" id="ov-ytd">—</div>
+          <div class="metric-sub" id="ov-ytd-sub">Objetivo no configurado</div>
+        </div>
+      </div>
+      <div class="row row-sidebar">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Actividad reciente</div>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--text-3)">Hoy</span>
+            </div>
+            <div class="activity-item"><div class="adot green"></div><div class="activity-text">Sistema iniciado — <strong>IsmaelDev OS v2.0</strong> listo</div><div class="activity-time">ahora</div></div>
+            <div class="activity-item"><div class="adot blue"></div><div class="activity-text">Módulo de <strong>Ingresos</strong> activado — registra tus cobros</div><div class="activity-time">ahora</div></div>
+            <div class="activity-item"><div class="adot purple"></div><div class="activity-text">Calendario con <strong>reuniones</strong> disponible — haz clic en cualquier día</div><div class="activity-time">ahora</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>Infraestructuras</div>
+              <button class="card-action" onclick="switchPanel('infra',null)">Ver logs →</button>
+            </div>
+            <div class="card-body"><div class="infra-metrics" id="overview-infra"></div></div>
+          </div>
+        </div>
+        <div class="card" style="align-self:start">
+          <div class="card-header">
+            <div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</div>
+            <button class="card-action" onclick="openMeetingModal(null)">+ Reunión</button>
+          </div>
+          <div class="card-body" id="cal-overview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="panel" id="panel-tasks">
+      <div class="row row-sidebar">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Task Manager</div>
+          </div>
+          <div class="task-filters">
+            <button class="filter-pill active" onclick="filterTasks('all',this)">TODAS</button>
+            <button class="filter-pill" onclick="filterTasks('pending',this)">PENDIENTE</button>
+            <button class="filter-pill" onclick="filterTasks('waiting',this)">EN ESPERA</button>
+            <button class="filter-pill" onclick="filterTasks('done',this)">HECHO</button>
+          </div>
+          <div class="task-input-row">
+            <input class="task-input" id="task-input" placeholder="Nueva tarea... (Enter para añadir)"/>
+            <button class="task-add-btn" onclick="addTask()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir</button>
+          </div>
+          <div class="task-list" id="task-list"></div>
+        </div>
+        <div class="card" style="align-self:start">
+          <div class="card-header">
+            <div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario</div>
+            <button class="card-action" onclick="openMeetingModal(null)">+ Reunión</button>
+          </div>
+          <div class="card-body" id="cal-tasks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="panel" id="panel-projects">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Project Spaces</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-3)">// markdown / notas</span>
+        </div>
+        <div class="proj-wrap">
+          <div class="project-sidebar">
+            <div class="project-list" id="project-list"></div>
+            <div class="project-add-area">
+              <input class="project-add-input" id="project-input" placeholder="Nombre del proyecto..."/>
+              <button class="project-add-btn" onclick="addProject()">+ Nuevo proyecto</button>
+            </div>
+          </div>
+          <div class="editor-area">
+            <div class="editor-header">
+              <div class="editor-title-txt" id="editor-title" style="color:var(--text-3)">Selecciona un proyecto</div>
+              <div class="editor-actions" id="editor-actions" style="display:none">
+                <button class="btn-discard" onclick="discardNotes()">Descartar</button>
+                <button class="btn-save" onclick="saveNotes()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Guardar</button>
+              </div>
+            </div>
+            <textarea class="notes-ta" id="notes-area" placeholder="Selecciona o crea un proyecto para empezar a documentar arquitectura, endpoints, notas del cliente..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KANBAN -->
+    <div class="panel" id="panel-kanban">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="5" height="8"/></svg>Pipeline de Proyectos</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-3)">drag & drop · haz clic en + para añadir</span>
+        </div>
+        <div class="card-body"><div class="kanban-board" id="kanban-board"></div></div>
+      </div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="panel" id="panel-income">
+      <div class="metrics-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="metric-card mc-green">
+          <div class="metric-icon mi-green"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <div class="metric-label">Ingresos Totales</div>
+          <div class="metric-value" id="inc-total-in" style="color:var(--green)">0,00€</div>
+          <div class="metric-sub" id="inc-count-in">0 entradas</div>
+        </div>
+        <div class="metric-card mc-red">
+          <div class="metric-icon mi-red"><svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+          <div class="metric-label">Gastos Totales</div>
+          <div class="metric-value" id="inc-total-out" style="color:var(--red)">0,00€</div>
+          <div class="metric-sub" id="inc-count-out">0 entradas</div>
+        </div>
+        <div class="metric-card mc-blue">
+          <div class="metric-icon mi-blue"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="metric-label">Balance Neto</div>
+          <div class="metric-value" id="inc-balance">0,00€</div>
+          <div class="metric-sub">ingresos − gastos</div>
+        </div>
+        <div class="metric-card mc-amber">
+          <div class="metric-icon mi-amber"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+          <div class="metric-label">Recurrente / mes</div>
+          <div class="metric-value" id="inc-recurring">0,00€</div>
+          <div class="metric-sub" id="inc-rec-count">0 contratos activos</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Registro de Ingresos & Gastos</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-3)" id="inc-entry-count">0 entradas</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="income-table">
+            <thead><tr><th>Empresa / Descripción</th><th>Importe</th><th>Tipo</th><th>Fecha</th><th></th></tr></thead>
+            <tbody id="income-tbody"></tbody>
+          </table>
+        </div>
+        <div class="income-total-bar">
+          <span class="income-total-lbl">BALANCE TOTAL</span>
+          <span class="income-total-val" id="inc-monthly-balance">0,00€</span>
+        </div>
+        <div class="income-add-row">
+          <input class="ia-input" id="inc-desc" placeholder="Empresa o descripción..."/>
+          <input class="ia-input" id="inc-amount" placeholder="Importe (ej: 950)" type="number" min="0" step="0.01"/>
+          <select class="ia-select" id="inc-type">
+            <option value="ingreso">💰 Ingreso</option>
+            <option value="recurrente">🔁 Recurrente</option>
+            <option value="gasto">📉 Gasto</option>
+          </select>
+          <button class="ia-btn" onclick="addIncome()">+ Añadir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFRA -->
+    <div class="panel" id="panel-infra">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>System Logs</div>
+          <div style="display:flex;align-items:center;gap:6px"><div class="s-pulse" style="width:6px;height:6px"></div><span style="font-family:var(--mono);font-size:10px;color:var(--text-3)">LIVE</span></div>
+        </div>
+        <div class="card-body">
+          <div class="terminal">
+            <div class="term-bar"><div class="td r"></div><div class="td y"></div><div class="td g"></div><span class="term-title">ismaeldev-os — bash</span></div>
+            <div class="term-body" id="term-body"></div>
+          </div>
+          <div class="infra-metrics" id="infra-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div class="panel" id="panel-leads">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Lead Scraper</div>
+        </div>
+        <div class="scanner-bar"><div class="s-pulse"></div><span style="color:var(--text-3)">Fuente activa:</span><span style="color:var(--blue);margin-left:4px" id="scan-source">Iniciando...</span></div>
+        <div id="lead-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// UTILS
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function ts(){const d=new Date();return[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')}
+function ri(a,b){return Math.floor(Math.random()*(b-a)+a)}
+function fmtEur(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+'€'}
+function todayStr(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+
+// CLOCK
+(function tick(){document.getElementById('clock').textContent=ts();setTimeout(tick,1000)})();
+
+// NAV
+const NAV_META={overview:{t:'Overview',s:'Dashboard'},tasks:{t:'Tareas',s:'Task Manager'},projects:{t:'Proyectos',s:'CMS Interno'},kanban:{t:'Pipeline',s:'Kanban Board'},income:{t:'Ingresos',s:'Revenue Tracker'},infra:{t:'Infraestructuras',s:'System Monitor'},leads:{t:'Lead Scraper',s:'Inbound Offers'}};
+function switchPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id)?.classList.add('active');
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'"+id+"'"))n.classList.add('active');});
+  const m=NAV_META[id]||{t:id,s:''};
+  document.getElementById('page-title').textContent=m.t;
+  document.getElementById('breadcrumb-sub').textContent=m.s;
+  if(id==='overview'||id==='tasks')setTimeout(()=>{renderCal('cal-overview');renderCal('cal-tasks');},20);
+  if(id==='income')updateIncomeMetrics();
+  closeSidebar();
+}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function handleAdd(){
+  const pid=(document.querySelector('.panel.active')||{}).id||'';
+  if(pid==='panel-tasks')document.getElementById('task-input').focus();
+  else if(pid==='panel-projects')document.getElementById('project-input').focus();
+  else if(pid==='panel-kanban')openKanbanModal('Lead');
+  else if(pid==='panel-income')document.getElementById('inc-desc').focus();
+  else openMeetingModal(null);
+}
+
+// ── CALENDAR ──────────────────────────────────────
+let meetings=[];
+let calMonth=new Date().getMonth(), calYear=new Date().getFullYear();
+const MONTHS=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const WDAYS=['L','M','X','J','V','S','D'];
+
+function renderCal(rootId){
+  const root=document.getElementById(rootId);if(!root)return;
+  const now=new Date();
+  const isCurrent=calMonth===now.getMonth()&&calYear===now.getFullYear();
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const offset=firstDay===0?6:firstDay-1;
+  const dim=new Date(calYear,calMonth+1,0).getDate();
+  const prefix=`${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+  const eventDays=new Set(meetings.filter(m=>m.date.startsWith(prefix)).map(m=>parseInt(m.date.split('-')[2])));
+
+  let h=`<div class="cal-nav">
+    <button class="cal-nav-btn" onclick="calPrev()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="cal-month-label">${MONTHS[calMonth]} ${calYear}</span>
+    <button class="cal-nav-btn" onclick="calNext()"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div><div class="cal-grid">`;
+  WDAYS.forEach(d=>h+=`<div class="cal-wday">${d}</div>`);
+  for(let i=0;i<offset;i++)h+=`<div></div>`;
+  for(let d=1;d<=dim;d++){
+    const isToday=isCurrent&&d===now.getDate();
+    const hasEv=eventDays.has(d);
+    const dateStr=`${prefix}-${String(d).padStart(2,'0')}`;
+    let cls='cal-day';
+    if(isToday)cls+=' today';
+    if(hasEv)cls+=' has-event';
+    h+=`<div class="${cls}" onclick="openMeetingModal('${dateStr}')" title="Clic para añadir reunión">${d}</div>`;
+  }
+  h+=`</div>`;
+  // Meeting list
+  const upcomingM=meetings.filter(m=>m.date.startsWith(prefix)).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if(upcomingM.length){
+    h+=`<div class="meeting-list">`;
+    upcomingM.forEach(m=>{
+      const d=parseInt(m.date.split('-')[2]);
+      h+=`<div class="meeting-item">
+        <div class="meeting-dot"></div>
+        <div class="meeting-name"><strong>${d} ${MONTHS[calMonth]}</strong>${m.time?' '+m.time:''} — ${esc(m.title)}</div>
+        <button class="meeting-del" onclick="deleteMeeting('${m.id}',event)" title="Eliminar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`<div class="cal-legend"><div class="cal-leg"><div class="cal-leg-dot"></div>Reunión</div></div>`;
+  root.innerHTML=h;
+}
+function calPrev(){if(calMonth===0){calMonth=11;calYear--;}else calMonth--;renderCal('cal-overview');renderCal('cal-tasks');}
+function calNext(){if(calMonth===11){calMonth=0;calYear++;}else calMonth++;renderCal('cal-overview');renderCal('cal-tasks');}
+
+function openMeetingModal(dateStr){
+  document.getElementById('m-title').value='';
+  document.getElementById('m-date').value=dateStr||todayStr();
+  document.getElementById('m-time').value='10:00';
+  document.getElementById('m-notes').value='';
+  document.getElementById('meeting-modal-title').textContent=dateStr?`Reunión del ${dateStr}`:'Nueva reunión';
+  document.getElementById('meeting-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('m-title').focus(),120);
+}
+function closeMeetingModal(){document.getElementById('meeting-modal').classList.remove('open');}
+function saveMeeting(){
+  const title=document.getElementById('m-title').value.trim();
+  if(!title){document.getElementById('m-title').focus();return;}
+  meetings.push({id:'m'+Date.now(),title,date:document.getElementById('m-date').value||todayStr(),time:document.getElementById('m-time').value,notes:document.getElementById('m-notes').value.trim()});
+  closeMeetingModal();
+  renderCal('cal-overview');renderCal('cal-tasks');
+}
+function deleteMeeting(id,e){e&&e.stopPropagation();meetings=meetings.filter(m=>m.id!==id);renderCal('cal-overview');renderCal('cal-tasks');}
+document.getElementById('m-title').addEventListener('keydown',e=>{if(e.key==='Enter')saveMeeting();});
+
+renderCal('cal-overview');
+renderCal('cal-tasks');
+
+// ── TASKS ──────────────────────────────────────────
+let tasks=[];
+let taskFilter='all';
+
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+
+function addTask(){
+  const inp=document.getElementById('task-input');
+  const text=inp.value.trim();if(!text)return;
+  tasks.unshift({id:Date.now(),text,status:'pending'});
+  inp.value='';renderTasks();
+}
+function cycleStatus(id){
+  const c={pending:'waiting',waiting:'done',done:'pending'};
+  tasks=tasks.map(t=>t.id===id?{...t,status:c[t.status]}:t);
+  renderTasks();
+}
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);renderTasks();}
+function filterTasks(f,btn){
+  taskFilter=f;
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  btn?.classList.add('active');
+  renderTasks();
+}
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  const filtered=taskFilter==='all'?tasks:tasks.filter(t=>t.status===taskFilter);
+  if(!filtered.length){list.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Sin tareas en esta vista</div>';return;}
+  list.innerHTML=filtered.map(t=>`
+    <div class="task-item">
+      <div class="task-check ${t.status==='done'?'done':''}" onclick="cycleStatus(${t.id})" title="Cambiar estado">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="task-text ${t.status==='done'?'done':''}">${esc(t.text)}</span>
+      <span class="task-status ${t.status}" onclick="cycleStatus(${t.id})" title="Cambiar estado">${t.status==='done'?'HECHO':t.status==='waiting'?'ESPERA':'PEND'}</span>
+      <button class="task-del" onclick="deleteTask(${t.id})" title="Eliminar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`).join('');
+}
+renderTasks();
+
+// ── PROJECTS ───────────────────────────────────────
+let projects=[];
+let selPid=null;
+let origNotes='';
+const PCOLORS=['#2563eb','#10b981','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+
+document.getElementById('project-input').addEventListener('keydown',e=>{if(e.key==='Enter')addProject();});
+
+function addProject(){
+  const inp=document.getElementById('project-input');
+  const name=inp.value.trim();if(!name)return;
+  const p={id:Date.now(),name,color:PCOLORS[projects.length%PCOLORS.length],notes:`# ${name}\n\n## Arquitectura\n\n## Endpoints\n\n## Notas del cliente\n`};
+  projects.push(p);inp.value='';
+  renderProjects();selectProject(p.id);
+}
+function deleteProject(id){
+  projects=projects.filter(p=>p.id!==id);
+  if(selPid===id){selPid=null;clearEditor();}
+  renderProjects();
+}
+function selectProject(id){
+  const p=projects.find(x=>x.id===id);if(!p)return;
+  selPid=id;origNotes=p.notes;
+  document.getElementById('editor-title').textContent=p.name;
+  document.getElementById('editor-title').style.color='var(--text)';
+  const ta=document.getElementById('notes-area');
+  ta.value=p.notes;
+  ta.removeAttribute('disabled');
+  ta.style.pointerEvents='auto';
+  document.getElementById('editor-actions').style.display='flex';
+  renderProjects();
+  setTimeout(()=>ta.focus(),50);
+}
+function saveNotes(){
+  const p=projects.find(x=>x.id===selPid);if(!p)return;
+  p.notes=document.getElementById('notes-area').value;
+  origNotes=p.notes;
+  renderProjects();
+}
+function discardNotes(){if(selPid)document.getElementById('notes-area').value=origNotes;}
+function clearEditor(){
+  document.getElementById('editor-title').textContent='Selecciona un proyecto';
+  document.getElementById('editor-title').style.color='var(--text-3)';
+  document.getElementById('notes-area').value='';
+  document.getElementById('editor-actions').style.display='none';
+}
+function renderProjects(){
+  const list=document.getElementById('project-list');
+  if(!projects.length){list.innerHTML='<div class="empty" style="padding:16px 10px"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Sin proyectos</div>';return;}
+  list.innerHTML=projects.map(p=>`
+    <div class="project-item ${selPid===p.id?'active':''}" onclick="selectProject(${p.id})">
+      <div class="project-dot" style="background:${p.color}"></div>
+      <span class="project-name">${esc(p.name)}</span>
+      <button class="project-del" onclick="event.stopPropagation();deleteProject(${p.id})" title="Eliminar proyecto"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`).join('');
+}
+renderProjects();
+
+// ── KANBAN ─────────────────────────────────────────
+const KCOLS=['Lead','Negotiation','Dev','Production'];
+const KCLS={Lead:'col-lead',Negotiation:'col-negotiation',Dev:'col-dev',Production:'col-production'};
+let kanban={Lead:[],Negotiation:[],Dev:[],Production:[]};
+let dragId=null,dragFrom=null,kModCol='Lead';
+
+function openKanbanModal(col){
+  kModCol=col;
+  document.getElementById('kmod-col').textContent=col;
+  document.getElementById('k-title').value='';
+  document.getElementById('k-client').value='';
+  document.getElementById('k-budget').value='';
+  document.getElementById('kanban-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('k-title').focus(),120);
+}
+function closeKanbanModal(){document.getElementById('kanban-modal').classList.remove('open');}
+function saveKanbanCard(){
+  const title=document.getElementById('k-title').value.trim();if(!title){document.getElementById('k-title').focus();return;}
+  kanban[kModCol].push({id:'k'+Date.now(),title,client:document.getElementById('k-client').value.trim()||'—',budget:document.getElementById('k-budget').value.trim()||'—'});
+  closeKanbanModal();renderKanban();updatePipelineMetric();
+}
+function delKanbanCard(id,col,e){e?.stopPropagation();kanban[col]=kanban[col].filter(c=>c.id!==id);renderKanban();updatePipelineMetric();}
+function dragCard(e,id,col){dragId=id;dragFrom=col;e.dataTransfer.effectAllowed='move';}
+function dropCard(e,col){
+  e.preventDefault();document.querySelectorAll('.kcol').forEach(el=>el.classList.remove('over'));
+  if(!dragId||dragFrom===col)return;
+  const card=kanban[dragFrom].find(c=>c.id===dragId);if(!card)return;
+  kanban[dragFrom]=kanban[dragFrom].filter(c=>c.id!==dragId);
+  kanban[col].push(card);dragId=null;dragFrom=null;
+  renderKanban();updatePipelineMetric();
+}
+function renderKanban(){
+  document.getElementById('kanban-board').innerHTML=KCOLS.map(col=>`
+    <div class="kcol ${KCLS[col]}" id="kcol-${col}"
+      ondragover="event.preventDefault();this.classList.add('over')"
+      ondragleave="this.classList.remove('over')"
+      ondrop="dropCard(event,'${col}')">
+      <div class="kcol-hdr">
+        <span class="kcol-name">${col.toUpperCase()}</span>
+        <span class="kcol-cnt">${kanban[col].length}</span>
+      </div>
+      <div class="kcol-cards">
+        ${kanban[col].map(c=>`
+          <div class="kcard" draggable="true"
+            ondragstart="dragCard(event,'${c.id}','${col}')"
+            ondragend="document.querySelectorAll('.kcol').forEach(e=>e.classList.remove('over'))">
+            <div class="kcard-title">${esc(c.title)}</div>
+            <div class="kcard-meta">
+              <span class="kcard-client">${esc(c.client)}</span>
+              <div class="kcard-right">
+                <span class="kcard-budget">${esc(c.budget)}</span>
+                <button class="kcard-del" onclick="delKanbanCard('${c.id}','${col}',event)" title="Eliminar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <button class="kadd-btn" onclick="openKanbanModal('${col}')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Añadir tarjeta
+      </button>
+    </div>`).join('');
+}
+document.getElementById('k-title').addEventListener('keydown',e=>{if(e.key==='Enter')saveKanbanCard();});
+renderKanban();
+
+// ── INCOME ─────────────────────────────────────────
+let incomes=[];
+
+document.getElementById('inc-desc').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('inc-amount').focus();});
+document.getElementById('inc-amount').addEventListener('keydown',e=>{if(e.key==='Enter')addIncome();});
+
+function addIncome(){
+  const desc=document.getElementById('inc-desc').value.trim();
+  const raw=document.getElementById('inc-amount').value;
+  const amount=parseFloat(raw);
+  const type=document.getElementById('inc-type').value;
+  if(!desc){document.getElementById('inc-desc').focus();return;}
+  if(!raw||isNaN(amount)||amount<=0){document.getElementById('inc-amount').focus();return;}
+  incomes.unshift({id:'i'+Date.now(),desc,amount,type,date:todayStr()});
+  document.getElementById('inc-desc').value='';
+  document.getElementById('inc-amount').value='';
+  document.getElementById('inc-desc').focus();
+  renderIncome();updateIncomeMetrics();updateOverviewMetrics();
+}
+function deleteIncome(id){incomes=incomes.filter(x=>x.id!==id);renderIncome();updateIncomeMetrics();updateOverviewMetrics();}
+function renderIncome(){
+  const tbody=document.getElementById('income-tbody');
+  document.getElementById('inc-entry-count').textContent=incomes.length+' entradas';
+  if(!incomes.length){
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Sin entradas — usa el formulario de abajo</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=incomes.map(x=>`
+    <tr>
+      <td style="font-weight:500">${esc(x.desc)}</td>
+      <td><span class="inc-amt ${x.type==='gasto'?'neg':'pos'}">${x.type==='gasto'?'−':'+'}${fmtEur(x.amount)}</span></td>
+      <td><span class="inc-badge ${x.type}">${x.type.toUpperCase()}</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text-3)">${x.date}</td>
+      <td><button class="income-del" onclick="deleteIncome('${x.id}')" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></td>
+    </tr>`).join('');
+}
+function updateIncomeMetrics(){
+  const ins=incomes.filter(x=>x.type!=='gasto');
+  const outs=incomes.filter(x=>x.type==='gasto');
+  const recs=incomes.filter(x=>x.type==='recurrente');
+  const totalIn=ins.reduce((s,x)=>s+x.amount,0);
+  const totalOut=outs.reduce((s,x)=>s+x.amount,0);
+  const totalRec=recs.reduce((s,x)=>s+x.amount,0);
+  const balance=totalIn-totalOut;
+  document.getElementById('inc-total-in').textContent=fmtEur(totalIn);
+  document.getElementById('inc-count-in').textContent=ins.length+' entradas';
+  document.getElementById('inc-total-out').textContent=fmtEur(totalOut);
+  document.getElementById('inc-count-out').textContent=outs.length+' entradas';
+  const bEl=document.getElementById('inc-balance');
+  bEl.textContent=fmtEur(balance);bEl.style.color=balance>=0?'var(--green)':'var(--red)';
+  document.getElementById('inc-recurring').textContent=fmtEur(totalRec);
+  document.getElementById('inc-rec-count').textContent=recs.length+' contratos activos';
+  const mbEl=document.getElementById('inc-monthly-balance');
+  mbEl.textContent=fmtEur(balance);mbEl.style.color=balance>=0?'var(--green)':'var(--red)';
+}
+renderIncome();updateIncomeMetrics();
+
+// ── OVERVIEW METRICS (live) ────────────────────────
+function updateOverviewMetrics(){
+  const ins=incomes.filter(x=>x.type!=='gasto');
+  const totalIn=ins.reduce((s,x)=>s+x.amount,0);
+  const recs=incomes.filter(x=>x.type==='recurrente');
+  const revEl=document.getElementById('ov-revenue');
+  revEl.textContent=totalIn>0?fmtEur(totalIn):'—';
+  document.getElementById('ov-revenue-sub').textContent=totalIn>0?ins.length+' entradas registradas':'Sin entradas registradas';
+  document.getElementById('ov-contracts').textContent=recs.length>0?recs.length:'—';
+  document.getElementById('ov-contracts-sub').textContent=recs.length>0?'contratos recurrentes':'Sin contratos recurrentes';
+  document.getElementById('ov-ytd').textContent=totalIn>0?fmtEur(totalIn):'—';
+  document.getElementById('ov-ytd-sub').textContent=totalIn>0?'acumulado registrado':'Objetivo no configurado';
+  updatePipelineMetric();
+}
+function updatePipelineMetric(){
+  const total=KCOLS.flatMap(c=>kanban[c]).length;
+  document.getElementById('ov-pipeline').textContent=total>0?total+' proyectos':'—';
+  document.getElementById('ov-pipeline-sub').textContent=total>0?`${kanban.Dev.length} en Dev · ${kanban.Production.length} en Prod`:'Sin proyectos en pipeline';
+}
+updateOverviewMetrics();
+
+// ── LOGS ───────────────────────────────────────────
+const LOG_EVT=[
+  ()=>`<span class="log-ok">[${ts()}] ✓ Backup DB: Success</span>`,
+  ()=>`<span class="log-info">[${ts()}] ⟳ API Latency: ${ri(10,50)}ms — /api/projects</span>`,
+  ()=>`<span class="log-ok">[${ts()}] ✓ Vercel Deploy: OK</span>`,
+  ()=>`<span class="log-warn">[${ts()}] ⚠ Memory: ${ri(40,70)}% — monitoring</span>`,
+  ()=>`<span class="log-ok">[${ts()}] ✓ Supabase pool — ${ri(2,8)} conns activas</span>`,
+  ()=>`<span class="log-info">[${ts()}] ⟳ CDN Hit ratio: ${ri(85,98)}%</span>`,
+  ()=>`<span class="log-ok">[${ts()}] ✓ SSL Cert: valid — ${ri(50,200)} días</span>`,
+  ()=>`<span class="log-info">[${ts()}] ⟳ GitHub CI: Passed</span>`,
+  ()=>`<span class="log-ok">[${ts()}] ✓ PG query: ${ri(1,20)}ms</span>`,
+];
+let logLines=[`<span class="log-ok">[${ts()}] ✓ IsmaelDev OS v2.0 — todos los sistemas OK</span>`,`<span class="log-info">[${ts()}] ⟳ Supabase: Conectando...</span>`,`<span class="log-ok">[${ts()}] ✓ Conexión OK — 18ms</span>`];
+function renderLogs(){const el=document.getElementById('term-body');if(el){el.innerHTML=logLines.join('\n');el.scrollTop=el.scrollHeight;}}
+renderLogs();
+setInterval(()=>{logLines.push(LOG_EVT[ri(0,LOG_EVT.length)]());if(logLines.length>60)logLines.shift();renderLogs();},2800);
+
+let sysMet={cpu:34,mem:52,disk:67,net:98};
+function mBar(lbl,val,cls){return`<div class="infra-metric"><div class="infra-lbl">${lbl}</div><div class="infra-val">${val}%</div><div class="infra-bar"><div class="infra-bar-fill ${cls}" style="width:${val}%"></div></div></div>`;}
+function renderMetrics(id){const el=document.getElementById(id);if(!el)return;el.innerHTML=mBar('CPU',sysMet.cpu,'ifb-blue')+mBar('MEMORY',sysMet.mem,sysMet.mem>75?'ifb-amber':'ifb-green')+mBar('DISK',sysMet.disk,'ifb-blue')+mBar('UPTIME',sysMet.net,'ifb-green');}
+renderMetrics('overview-infra');renderMetrics('infra-detail');
+setInterval(()=>{sysMet={cpu:ri(15,55),mem:ri(35,72),disk:ri(55,78),net:ri(88,99)};renderMetrics('overview-infra');renderMetrics('infra-detail');},3500);
+
+// ── LEADS ──────────────────────────────────────────
+const LEADS=[{title:'Landing Page Business',budget:'350€',client:'Inmobiliaria Sur',tech:'Next.js + Tailwind',urgency:'Normal'},{title:'Automation Script',budget:'200€',client:'Carlos V.',tech:'Python + Telegram API',urgency:'Alta'},{title:'SaaS MVP',budget:'950€',client:'HealthTrack App',tech:'Next.js + Supabase',urgency:'Normal'},{title:'E-commerce Básico',budget:'580€',client:'Tienda Artesanía',tech:'Shopify + Custom',urgency:'Baja'},{title:'API Integration',budget:'300€',client:'Logística Rápida SL',tech:'Node.js + REST',urgency:'Alta'},{title:'Dashboard Interno',budget:'780€',client:'Constructora Norte',tech:'React + Chart.js',urgency:'Normal'},{title:'Bot WhatsApp',budget:'250€',client:'Consultoría MK',tech:'Node.js + Twilio',urgency:'Alta'},{title:'Rediseño Web',budget:'420€',client:'Bufete González',tech:'Next.js + Framer',urgency:'Baja'}];
+const SOURCES=['Escaneando Freelancer.es...','Procesando Malt.es...','Analizando LinkedIn Jobs...','Revisando Upwork...','Filtrando resultados...'];
+let srcIdx=0;
+setInterval(()=>{srcIdx=(srcIdx+1)%SOURCES.length;const el=document.getElementById('scan-source');if(el)el.textContent=SOURCES[srcIdx];},2200);
+[...LEADS].sort(()=>Math.random()-.5).forEach((lead,i)=>{
+  setTimeout(()=>{
+    const list=document.getElementById('lead-list');if(!list)return;
+    const uc=lead.urgency.toLowerCase();
+    const div=document.createElement('div');div.className='lead-item';
+    div.innerHTML=`<div class="lead-bar ${uc}"></div><div class="lead-info"><div class="lead-title">${esc(lead.title)}</div><div class="lead-meta"><span>${esc(lead.client)}</span><span>·</span><span>${esc(lead.tech)}</span></div></div><div class="lead-right"><div class="lead-budget">${lead.budget}</div><div class="lead-urgency-lbl ${uc}">${lead.urgency.toUpperCase()}</div></div><div class="lead-time">${ts()}</div>`;
+    list.appendChild(div);
+  },(i+1)*(700+Math.random()*1100));
+});
+
+// ── MODAL CLOSE ─────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(mo=>{mo.addEventListener('click',e=>{if(e.target===mo)mo.classList.remove('open');});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));});
+</script>
+</body>
+</html>
